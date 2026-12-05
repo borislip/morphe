@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-05T18:58:52",
-  "description": "## [1.0.0-dev.4](https://github.com/borislip/morphe/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-05)\n\n### ✨ New Features\n\n* firsty play rewarded ads muted and auto-close on reward ([77a1b9e](https://github.com/borislip/morphe/commit/77a1b9e513e8411bfd239d2d9510f22cc36b95de))",
-  "download_url": "https://github.com/borislip/morphe/releases/download/v1.0.0-dev.4/patches-1.0.0-dev.4.mpp",
+  "created_at": "2026-12-05T19:33:53",
+  "description": "## [1.0.0-dev.5](https://github.com/borislip/morphe/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-05)\n\n### ✨ New Features\n\n* firsty block Google Play install prompts from rewarded ads ([d9a12d7](https://github.com/borislip/morphe/commit/d9a12d7782c8c59927b9a22c4f4831d08ed8098e))\n\n### 🐛 Bug Fixes\n\n* import mutableClassDefBy in firsty patch ([6cfcd65](https://github.com/borislip/morphe/commit/6cfcd65c02ec996b1e9d9a45ffd2d2a2d44c6040))",
+  "download_url": "https://github.com/borislip/morphe/releases/download/v1.0.0-dev.5/patches-1.0.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.4"
+  "version": "1.0.0-dev.5"
 }
