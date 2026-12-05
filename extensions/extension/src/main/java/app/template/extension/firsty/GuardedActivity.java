@@ -5,6 +5,8 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 /**
@@ -31,14 +33,23 @@ public class GuardedActivity extends Activity {
 
     @Override
     public void startActivityForResult(Intent intent, int requestCode) {
-        if (isPlayIntent(intent)) return;
+        if (isPlayIntent(intent)) { cancelResult(requestCode); return; }
         super.startActivityForResult(intent, requestCode);
     }
 
     @Override
     public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
-        if (isPlayIntent(intent)) return;
+        if (isPlayIntent(intent)) { cancelResult(requestCode); return; }
         super.startActivityForResult(intent, requestCode, options);
+    }
+
+    /** The ad waits for Play to report back; tell it the user cancelled so it carries on. */
+    private void cancelResult(final int requestCode) {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override public void run() {
+                onActivityResult(requestCode, RESULT_CANCELED, null);
+            }
+        });
     }
 
     private static boolean isPlayIntent(Intent i) {
