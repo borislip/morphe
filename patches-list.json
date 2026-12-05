@@ -1,5 +1,68 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "0.0.0",
-  "patches": []
+  "version": "1.0.0-dev.5",
+  "patches": [
+    {
+      "name": "Add manage external storage permission",
+      "description": "Adds the MANAGE_EXTERNAL_STORAGE permission to the app manifest, if not already declared.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": null,
+      "options": []
+    },
+    {
+      "name": "Auto-play rewarded ads",
+      "description": "Plays rewarded ads muted, closes them automatically once the reward is earned, and blocks ads from opening Google Play install prompts.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.firsty.app",
+          "name": "Firsty",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#000000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.8.29",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip video ads",
+      "description": "Removes server-guided ad insertion from on-demand video playback.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.abclocal.wabc.news",
+          "name": "ABC 7 New York",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0A2A6B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.13.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ]
 }

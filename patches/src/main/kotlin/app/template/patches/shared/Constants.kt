@@ -83,4 +83,24 @@ object Constants {
             )
         )
     )
+
+    val COMPATIBILITY_ABC7NY = Compatibility(
+        name = "ABC 7 New York",
+        packageName = "com.abclocal.wabc.news",
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0x0A2A6B,
+        targets = listOf(
+            AppTarget(version = "11.13.0")
+        )
+    )
+
+    val COMPATIBILITY_FIRSTY = Compatibility(
+        name = "Firsty",
+        packageName = "com.firsty.app",
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0x000000,
+        targets = listOf(
+            AppTarget(version = "1.8.29")
+        )
+    )
 }
