@@ -93,4 +93,14 @@ object Constants {
             AppTarget(version = "11.13.0")
         )
     )
+
+    val COMPATIBILITY_FIRSTY = Compatibility(
+        name = "Firsty",
+        packageName = "com.firsty.app",
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0x000000,
+        targets = listOf(
+            AppTarget(version = "1.8.29")
+        )
+    )
 }
