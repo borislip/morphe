@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.3** (`dev`) · **3 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.4** (`dev`) · **3 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 | Patch | Details |
 |---|---|
-| **Skip rewarded ads** | Never shows rewarded ads; the reward is granted immediately as if the ad was watched. |
+| **Auto-play rewarded ads** | Plays rewarded ads muted and closes them automatically once the reward is earned. |
 
 ---
 

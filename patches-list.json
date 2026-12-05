@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.3",
+  "version": "1.0.0-dev.4",
   "patches": [
     {
       "name": "Add manage external storage permission",
@@ -11,8 +11,8 @@
       "options": []
     },
     {
-      "name": "Skip rewarded ads",
-      "description": "Never shows rewarded ads; the reward is granted immediately as if the ad was watched.",
+      "name": "Auto-play rewarded ads",
+      "description": "Plays rewarded ads muted and closes them automatically once the reward is earned.",
       "default": true,
       "category": null,
       "compatiblePackages": [

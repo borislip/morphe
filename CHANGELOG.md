@@ -1,3 +1,9 @@
+## [1.0.0-dev.4](https://github.com/borislip/morphe/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-05)
+
+### ✨ New Features
+
+* firsty play rewarded ads muted and auto-close on reward ([77a1b9e](https://github.com/borislip/morphe/commit/77a1b9e513e8411bfd239d2d9510f22cc36b95de))
+
 ## [1.0.0-dev.3](https://github.com/borislip/morphe/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-05)
 
 ### ✨ New Features
