@@ -1,3 +1,9 @@
+## [1.0.0-dev.8](https://github.com/borislip/morphe/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-05)
+
+### ✨ New Features
+
+* firsty tap next control inside the ad web page ([7ccff1b](https://github.com/borislip/morphe/commit/7ccff1be321a01796595a6bd66dd953af91ecca3))
+
 ## [1.0.0-dev.7](https://github.com/borislip/morphe/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-05)
 
 ### ✨ New Features
