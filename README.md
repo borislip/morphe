@@ -19,12 +19,13 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0-dev.2](https://github.com/borislip/morphe/releases/tag/v1.0.0-dev.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.0-dev.3](https://github.com/borislip/morphe/releases/tag/v1.0.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**ABC 7 New York**](PATCHES.md#abc-7-new-york-comabclocalwabcnews) | 1 | `11.13.0` | [`com.abclocal.wabc.news`](https://play.google.com/store/apps/details?id=com.abclocal.wabc.news) |
-| 2 | [**Universal**](PATCHES.md#universal) | 1 | — | — |
+| 2 | [**Firsty**](PATCHES.md#firsty-comfirstyapp) | 1 | `1.8.29` | [`com.firsty.app`](https://play.google.com/store/apps/details?id=com.firsty.app) |
+| 3 | [**Universal**](PATCHES.md#universal) | 1 | — | — |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally

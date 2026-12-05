@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/borislip/morphe/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-05)
+
+### ✨ New Features
+
+* firsty ads bypass ([dea1530](https://github.com/borislip/morphe/commit/dea153003c370e4fe03ef9b7bba2e9899a294e2d))
+
 ## [1.0.0-dev.2](https://github.com/borislip/morphe/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-05)
 
 ### ✨ New Features
