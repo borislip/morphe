@@ -1,3 +1,9 @@
+## [1.0.0-dev.6](https://github.com/borislip/morphe/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* firsty cancel blocked Play launches and hard-mute ad audio ([df0c1e7](https://github.com/borislip/morphe/commit/df0c1e7dd0598c6a66cf08c2c5686ca661048878))
+
 ## [1.0.0-dev.5](https://github.com/borislip/morphe/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-05)
 
 ### ✨ New Features
