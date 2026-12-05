@@ -1,3 +1,9 @@
+## [1.0.0-dev.7](https://github.com/borislip/morphe/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-05)
+
+### ✨ New Features
+
+* firsty auto-tap next control in multi-ad sequences ([6af60af](https://github.com/borislip/morphe/commit/6af60af5d703e5b1f33430487850fa176f85f6af))
+
 ## [1.0.0-dev.6](https://github.com/borislip/morphe/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-05)
 
 ### 🐛 Bug Fixes
