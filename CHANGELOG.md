@@ -1,3 +1,13 @@
+## [1.0.0-dev.5](https://github.com/borislip/morphe/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-05)
+
+### ✨ New Features
+
+* firsty block Google Play install prompts from rewarded ads ([d9a12d7](https://github.com/borislip/morphe/commit/d9a12d7782c8c59927b9a22c4f4831d08ed8098e))
+
+### 🐛 Bug Fixes
+
+* import mutableClassDefBy in firsty patch ([6cfcd65](https://github.com/borislip/morphe/commit/6cfcd65c02ec996b1e9d9a45ffd2d2a2d44c6040))
+
 ## [1.0.0-dev.4](https://github.com/borislip/morphe/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-05)
 
 ### ✨ New Features

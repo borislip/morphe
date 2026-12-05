@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.4** (`dev`) · **3 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.5** (`dev`) · **3 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 | Patch | Details |
 |---|---|
-| **Auto-play rewarded ads** | Plays rewarded ads muted and closes them automatically once the reward is earned. |
+| **Auto-play rewarded ads** | Plays rewarded ads muted, closes them automatically once the reward is earned, and blocks ads from opening Google Play install prompts. |
 
 ---
 

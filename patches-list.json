@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.4",
+  "version": "1.0.0-dev.5",
   "patches": [
     {
       "name": "Add manage external storage permission",
@@ -12,7 +12,7 @@
     },
     {
       "name": "Auto-play rewarded ads",
-      "description": "Plays rewarded ads muted and closes them automatically once the reward is earned.",
+      "description": "Plays rewarded ads muted, closes them automatically once the reward is earned, and blocks ads from opening Google Play install prompts.",
       "default": true,
       "category": null,
       "compatiblePackages": [
