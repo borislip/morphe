@@ -12,6 +12,8 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.ValueCallback;
+import android.webkit.WebView;
 
 /**
  * Closes the AdMob full-screen ad activity shortly after the reward has been earned, so the ad
@@ -39,6 +41,41 @@ public class AdAutoClose {
     private static View lastCandidate;
     private static long candidateSince;
     private static boolean polling;
+
+    private static String webCandidate;
+    private static long webCandidateSince;
+    private static long lastWebTap;
+
+    // Finds the smallest visible, clickable element in the top-right corner of the page (main
+    // document and same-origin iframes). Returns "x,y,dpr,tag" in CSS pixels or "".
+    private static final String FIND_JS =
+            "(function(){var best=null;var W=window.innerWidth,H=window.innerHeight;"
+            + "function scan(doc,ox,oy){var win=doc.defaultView||window;var els=doc.querySelectorAll('*');"
+            + "for(var i=0;i<els.length;i++){var el=els[i];"
+            + "if(el.tagName==='IFRAME'){try{if(el.contentDocument){var f=el.getBoundingClientRect();"
+            + "scan(el.contentDocument,ox+f.left,oy+f.top);}}catch(e){}continue;}"
+            + "var r=el.getBoundingClientRect();if(r.width<14||r.height<14||r.width>110||r.height>110)continue;"
+            + "var cs=win.getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||parseFloat(cs.opacity)<0.1)continue;"
+            + "var cx=ox+r.left+r.width/2,cy=oy+r.top+r.height/2;if(cx<0.7*W||cy>0.22*H)continue;"
+            + "var clk=el.tagName==='BUTTON'||el.tagName==='A'||el.getAttribute('role')==='button'||!!el.onclick||cs.cursor==='pointer';"
+            + "if(!clk)continue;var a=r.width*r.height;if(!best||a<best.a)best={x:cx,y:cy,a:a,t:el.tagName};}}"
+            + "scan(document,0,0);"
+            + "return best?(Math.round(best.x)+','+Math.round(best.y)+','+window.devicePixelRatio+','+best.t):'';})()";
+
+    // Diagnostic: lists elements in the top quarter of the page and every iframe.
+    private static final String DUMP_JS =
+            "(function(){var out=[];var W=window.innerWidth,H=window.innerHeight;"
+            + "out.push('viewport '+W+'x'+H+' dpr='+window.devicePixelRatio);"
+            + "function walk(doc,ox,oy,depth){var win=doc.defaultView||window;var els=doc.querySelectorAll('*');"
+            + "for(var i=0;i<els.length;i++){var el=els[i];var r=el.getBoundingClientRect();"
+            + "if(el.tagName==='IFRAME'){var ok=false;try{ok=!!el.contentDocument;}catch(e){}"
+            + "out.push('IFRAME d'+depth+' '+(ok?'same-origin':'CROSS-ORIGIN')+' src='+String(el.src).slice(0,80)+' rect='+Math.round(ox+r.left)+','+Math.round(oy+r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height));"
+            + "if(ok)walk(el.contentDocument,ox+r.left,oy+r.top,depth+1);continue;}"
+            + "if(r.width<8||r.height<8||r.width>220||r.height>220)continue;"
+            + "var cy=oy+r.top+r.height/2;if(cy>0.3*H)continue;var cs=win.getComputedStyle(el);"
+            + "if(cs.visibility==='hidden'||cs.display==='none')continue;"
+            + "out.push(el.tagName+' id='+el.id+' cls='+String(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className).slice(0,40)+' at '+Math.round(ox+r.left)+','+Math.round(cy)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' cur='+cs.cursor);}}"
+            + "walk(document,0,0,0);return out.join('\\n');})()";
 
     /** Called right before the ad is shown. Registers lifecycle tracking once. */
     public static void prepare(Activity host) {
@@ -114,11 +151,85 @@ public class AdAutoClose {
             tap(decor, c);
         }
 
+        WebView web = findWebView(decor);
+        if (web != null) webTick(web, now);
+
         if (dumps < DUMP_AT_MS.length && now - adStart >= DUMP_AT_MS[dumps]) {
             dumps++;
             Log.i(TAG, "View tree dump #" + dumps + ":");
             dump(decor, 0);
+            if (web != null) web.evaluateJavascript(DUMP_JS, new ValueCallback<String>() {
+                @Override public void onReceiveValue(String value) {
+                    logLong("DOM summary: " + value);
+                }
+            });
         }
+    }
+
+    private static WebView findWebView(View v) {
+        if (v == null || v.getVisibility() != View.VISIBLE) return null;
+        WebView best = null;
+        if (v instanceof WebView) best = (WebView) v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                WebView c = findWebView(g.getChildAt(i));
+                if (c != null && (best == null || c.getWidth() * c.getHeight() > best.getWidth() * best.getHeight())) best = c;
+            }
+        }
+        return best;
+    }
+
+    /** Looks inside the ad's web page for a "next" control and taps it once it has been there ~1s. */
+    private static void webTick(final WebView web, final long now) {
+        web.evaluateJavascript(FIND_JS, new ValueCallback<String>() {
+            @Override public void onReceiveValue(String value) {
+                try {
+                    String r = value == null ? "" : value.replace("\"", "");
+                    if (r.isEmpty() || r.equals("null")) {
+                        webCandidate = null;
+                        return;
+                    }
+                    String[] p = r.split(",");
+                    String key = p[0] + "," + p[1];
+                    long t = SystemClock.uptimeMillis();
+                    if (!key.equals(webCandidate)) {
+                        webCandidate = key;
+                        webCandidateSince = t;
+                        Log.i(TAG, "Web candidate next control: " + r);
+                    } else if (t - webCandidateSince >= CANDIDATE_VISIBLE_MS && t - lastWebTap >= CLICK_GAP_MS) {
+                        lastWebTap = t;
+                        float dpr = Float.parseFloat(p[2]);
+                        float x = Float.parseFloat(p[0]) * dpr;
+                        float y = Float.parseFloat(p[1]) * dpr;
+                        Log.i(TAG, "Tapping web control at " + x + "," + y + " (" + r + ")");
+                        tapAt(web, x, y);
+                    }
+                } catch (Throwable th) {
+                    Log.w(TAG, "web candidate parse failed: " + value, th);
+                }
+            }
+        });
+    }
+
+    private static void tapAt(final View target, final float x, final float y) {
+        long t = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0);
+        target.dispatchTouchEvent(down);
+        down.recycle();
+        HANDLER.postDelayed(new Runnable() {
+            @Override public void run() {
+                long t2 = SystemClock.uptimeMillis();
+                MotionEvent up = MotionEvent.obtain(t2, t2, MotionEvent.ACTION_UP, x, y, 0);
+                target.dispatchTouchEvent(up);
+                up.recycle();
+            }
+        }, 60);
+    }
+
+    private static void logLong(String text) {
+        String t = text.replace("\\n", "\n");
+        for (int i = 0; i < t.length(); i += 3000) Log.i(TAG, t.substring(i, Math.min(t.length(), i + 3000)));
     }
 
     /** Small, clickable, visible view in the top-right corner of the screen. */
