@@ -1,6 +1,7 @@
 package app.template.patches.firsty
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.COMPATIBILITY_FIRSTY
 
@@ -22,12 +23,14 @@ private fun beforeShowSmali(adClass: String) = """
     invoke-static {v0}, $EXT->prepare(Landroid/app/Activity;)V
 """
 
+private const val GUARD = "Lapp/template/extension/firsty/GuardedActivity;"
+
 private const val ON_EARNED_SMALI = "invoke-static {}, $EXT->onRewardEarned()V"
 
 @Suppress("unused")
 val skipRewardedAdsPatch = patch(
     name = "Auto-play rewarded ads",
-    description = "Plays rewarded ads muted and closes them automatically once the reward is earned."
+    description = "Plays rewarded ads muted, closes them automatically once the reward is earned, and blocks ads from opening Google Play install prompts."
 ) {
     compatibleWith(COMPATIBILITY_FIRSTY)
 
@@ -38,5 +41,11 @@ val skipRewardedAdsPatch = patch(
         RewardedAdEarnedFingerprint.method.addInstructions(0, ON_EARNED_SMALI)
         RewardedInterstitialAdShowFingerprint.method.addInstructions(0, beforeShowSmali("FlutterRewardedInterstitialAd"))
         RewardedInterstitialAdEarnedFingerprint.method.addInstructions(0, ON_EARNED_SMALI)
+
+        // Make AdActivity extend GuardedActivity so Play Store / install-overlay launches are swallowed.
+        val adActivity = mutableClassDefBy("Lcom/google/android/gms/ads/AdActivity;")
+        adActivity.setSuperClass(GUARD)
+        adActivity.methods.first { it.name == "<init>" }
+            .replaceInstruction(0, "invoke-direct {p0}, $GUARD-><init>()V")
     }
 }
