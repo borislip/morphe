@@ -5,37 +5,38 @@ import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.COMPATIBILITY_FIRSTY
 
 private const val PKG = "Lio/flutter/plugins/googlemobileads"
+private const val EXT = "Lapp/template/extension/firsty/AdAutoClose;"
 
 /**
- * show() has `.locals 4` (v0..v3, p0 = v4). Instead of displaying the ad, report the same events
- * Dart would normally receive: shown -> user earned reward -> dismissed.
- * [adClass] is the class that owns the `manager` field.
+ * At the start of show() (`.locals 4`, p0 = this): mute the SDK and register ad-activity tracking.
+ * The ad then plays for real, so Google sends the genuine server-side-verification callback.
  */
-private fun fakeShowSmali(adClass: String) = """
+private fun beforeShowSmali(adClass: String) = """
+    new-instance v0, $PKG/FlutterMobileAdsWrapper;
+    invoke-direct {v0}, $PKG/FlutterMobileAdsWrapper;-><init>()V
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, $PKG/FlutterMobileAdsWrapper;->setAppMuted(Z)V
     iget-object v0, p0, $PKG/$adClass;->manager:$PKG/AdInstanceManager;
-    iget v1, p0, $PKG/FlutterAd;->adId:I
-    invoke-virtual {v0, v1}, $PKG/AdInstanceManager;->onAdShowedFullScreenContent(I)V
-    new-instance v2, $PKG/FlutterRewardedAd${'$'}FlutterRewardItem;
-    const/4 v3, 0x1
-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-    move-result-object v3
-    const-string v0, "reward"
-    invoke-direct {v2, v3, v0}, $PKG/FlutterRewardedAd${'$'}FlutterRewardItem;-><init>(Ljava/lang/Integer;Ljava/lang/String;)V
-    iget-object v0, p0, $PKG/$adClass;->manager:$PKG/AdInstanceManager;
-    invoke-virtual {v0, v1, v2}, $PKG/AdInstanceManager;->onRewardedAdUserEarnedReward(ILio/flutter/plugins/googlemobileads/FlutterRewardedAd${'$'}FlutterRewardItem;)V
-    invoke-virtual {v0, v1}, $PKG/AdInstanceManager;->onAdDismissedFullScreenContent(I)V
-    return-void
+    invoke-virtual {v0}, $PKG/AdInstanceManager;->getActivity()Landroid/app/Activity;
+    move-result-object v0
+    invoke-static {v0}, $EXT->prepare(Landroid/app/Activity;)V
 """
+
+private const val ON_EARNED_SMALI = "invoke-static {}, $EXT->onRewardEarned()V"
 
 @Suppress("unused")
 val skipRewardedAdsPatch = patch(
-    name = "Skip rewarded ads",
-    description = "Never shows rewarded ads; the reward is granted immediately as if the ad was watched."
+    name = "Auto-play rewarded ads",
+    description = "Plays rewarded ads muted and closes them automatically once the reward is earned."
 ) {
     compatibleWith(COMPATIBILITY_FIRSTY)
 
+    extendWith("extensions/extension.mpe")
+
     execute {
-        RewardedAdShowFingerprint.method.addInstructions(0, fakeShowSmali("FlutterRewardedAd"))
-        RewardedInterstitialAdShowFingerprint.method.addInstructions(0, fakeShowSmali("FlutterRewardedInterstitialAd"))
+        RewardedAdShowFingerprint.method.addInstructions(0, beforeShowSmali("FlutterRewardedAd"))
+        RewardedAdEarnedFingerprint.method.addInstructions(0, ON_EARNED_SMALI)
+        RewardedInterstitialAdShowFingerprint.method.addInstructions(0, beforeShowSmali("FlutterRewardedInterstitialAd"))
+        RewardedInterstitialAdEarnedFingerprint.method.addInstructions(0, ON_EARNED_SMALI)
     }
 }
