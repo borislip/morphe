@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T19:30:10",
-  "description": "## [1.0.0-dev.9](https://github.com/borislip/morphe/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-24)\n\n### ✨ New Features\n\n* firsty target 1.8.34 and press Watch ad again after each rewarded ad ([b7c6007](https://github.com/borislip/morphe/commit/b7c6007862b384e37afd73608a10c5631ac05774))",
-  "download_url": "https://github.com/borislip/morphe/releases/download/v1.0.0-dev.9/patches-1.0.0-dev.9.mpp",
+  "created_at": "2026-12-24T19:35:27",
+  "description": "## [1.0.0-dev.10](https://github.com/borislip/morphe/compare/v1.0.0-dev.9...v1.0.0-dev.10) (2026-12-24)\n\n### ✨ New Features\n\n* firsty block every external launch from ads, not just Play ([61597f1](https://github.com/borislip/morphe/commit/61597f12143b11d4dea1546c3e5c570fc2b25e91))",
+  "download_url": "https://github.com/borislip/morphe/releases/download/v1.0.0-dev.10/patches-1.0.0-dev.10.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.9"
+  "version": "1.0.0-dev.10"
 }
