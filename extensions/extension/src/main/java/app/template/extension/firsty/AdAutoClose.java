@@ -12,8 +12,16 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeProvider;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Closes the AdMob full-screen ad activity shortly after the reward has been earned, so the ad
@@ -41,6 +49,19 @@ public class AdAutoClose {
     private static View lastCandidate;
     private static long candidateSince;
     private static boolean polling;
+
+    // "Watch another ad" chain
+    private static final int MAX_CHAIN = 40;
+    private static final long WATCH_START_DELAY_MS = 2500;
+    private static final long WATCH_POLL_MS = 1200;
+    private static final long WATCH_WINDOW_MS = 40000;
+    private static final String WATCH_LABEL = "watch ad";
+    private static Activity hostActivity;
+    private static boolean rewardPending;
+    private static int chain;
+    private static long watchDeadline;
+    private static boolean watchRunning;
+    private static boolean semanticsForced;
 
     private static String webCandidate;
     private static long webCandidateSince;
@@ -79,12 +100,17 @@ public class AdAutoClose {
 
     /** Called right before the ad is shown. Registers lifecycle tracking once. */
     public static void prepare(Activity host) {
-        if (registered || host == null) return;
+        if (host == null) return;
+        hostActivity = host;
+        if (registered) return;
         registered = true;
         host.getApplication().registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) { track(a); }
             @Override public void onActivityStarted(Activity a) { track(a); }
-            @Override public void onActivityResumed(Activity a) { track(a); }
+            @Override public void onActivityResumed(Activity a) {
+                if (!AD_ACTIVITY.equals(a.getClass().getName())) hostActivity = a;
+                track(a);
+            }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivityStopped(Activity a) { }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
@@ -92,6 +118,7 @@ public class AdAutoClose {
                 if (a == adActivity) {
                     adActivity = null;
                     restoreVolume(a);
+                    onAdClosed();
                 }
             }
         });
@@ -318,11 +345,153 @@ public class AdAutoClose {
 
     /** Called when the reward has been earned. */
     public static void onRewardEarned() {
+        rewardPending = true;
         HANDLER.postDelayed(new Runnable() {
             @Override public void run() {
                 Activity a = adActivity;
                 if (a != null && !a.isFinishing()) a.finish();
             }
         }, CLOSE_DELAY_MS);
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // After a rewarded ad that paid out, go back to the "Watch ad" button on the Flutter screen
+    // and press it again. Flutter only builds its accessibility (semantics) tree when a screen
+    // reader is on, so switch it on briefly, find the node labelled "Watch ad", and tap it
+    // through the accessibility bridge, exactly as TalkBack would.
+    // ---------------------------------------------------------------------------------------
+
+    private static void onAdClosed() {
+        if (!rewardPending) return;
+        rewardPending = false;
+        if (chain >= MAX_CHAIN) {
+            Log.i(TAG, "Watch-again chain limit reached (" + MAX_CHAIN + ")");
+            return;
+        }
+        watchDeadline = SystemClock.uptimeMillis() + WATCH_WINDOW_MS;
+        if (watchRunning) return;
+        watchRunning = true;
+        HANDLER.postDelayed(new Runnable() {
+            @Override public void run() {
+                boolean done = false;
+                try {
+                    done = watchAgainTick();
+                } catch (Throwable t) {
+                    Log.w(TAG, "watch-again tick failed", t);
+                }
+                if (done || SystemClock.uptimeMillis() > watchDeadline || adActivity != null) {
+                    watchRunning = false;
+                    scheduleSemanticsRestore();
+                } else {
+                    HANDLER.postDelayed(this, WATCH_POLL_MS);
+                }
+            }
+        }, WATCH_START_DELAY_MS);
+    }
+
+    /** @return true once the button was pressed. */
+    private static boolean watchAgainTick() throws Exception {
+        Activity host = hostActivity;
+        if (host == null || host.isFinishing()) return false;
+        View flutterView = findFlutterView(host.getWindow().getDecorView());
+        if (flutterView == null) return false;
+        Object bridge = getField(flutterView, "accessibilityBridge");
+        if (bridge == null) return false;
+
+        forceSemantics(host, bridge, true);
+
+        Object treeObj = getField(bridge, "flutterSemanticsTree");
+        if (!(treeObj instanceof Map)) return false;
+        List<String> labels = new ArrayList<String>();
+        for (Object node : ((Map<?, ?>) treeObj).values()) {
+            Object labelObj = getField(node, "label");
+            if (labelObj == null) continue;
+            String label = labelObj.toString().trim();
+            if (label.isEmpty()) continue;
+            labels.add(label.replace('\n', ' '));
+            if (!label.toLowerCase().startsWith(WATCH_LABEL)) continue;
+
+            int id = ((Integer) getField(node, "id")).intValue();
+            long flags = ((Long) getField(node, "flags")).longValue();
+            int actions = ((Integer) getField(node, "actions")).intValue();
+            boolean hasEnabledState = (flags & 0x40L) != 0;   // HAS_ENABLED_STATE
+            boolean enabled = (flags & 0x80L) != 0;           // IS_ENABLED
+            boolean tappable = (actions & 0x1) != 0;          // Action.TAP
+            Log.i(TAG, "Found '" + label.replace('\n', ' ') + "' id=" + id + " flags=" + flags
+                    + " actions=" + actions + " tappable=" + tappable
+                    + " enabled=" + (!hasEnabledState || enabled));
+            if (!tappable || (hasEnabledState && !enabled)) return false;
+
+            chain++;
+            Log.i(TAG, "Pressing 'Watch ad' (#" + chain + ")");
+            boolean ok = ((AccessibilityNodeProvider) bridge)
+                    .performAction(id, AccessibilityNodeInfo.ACTION_CLICK, null);
+            Log.i(TAG, "performAction result: " + ok);
+            return ok;
+        }
+        if (SystemClock.uptimeMillis() > watchDeadline - WATCH_WINDOW_MS + 8000) {
+            Log.i(TAG, "No 'Watch ad' node yet; labels on screen: " + labels);
+        }
+        return false;
+    }
+
+    /** Turns Flutter's semantics on (as if a screen reader started) unless the system already has one. */
+    private static void forceSemantics(Activity host, Object bridge, boolean enable) throws Exception {
+        AccessibilityManager am = (AccessibilityManager) host.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (am != null && am.isEnabled()) return;           // a real service is on; leave things alone
+        if (enable == semanticsForced) return;
+        Object listener = getField(bridge, "accessibilityStateChangeListener");
+        if (!(listener instanceof AccessibilityManager.AccessibilityStateChangeListener)) return;
+        ((AccessibilityManager.AccessibilityStateChangeListener) listener).onAccessibilityStateChanged(enable);
+        semanticsForced = enable;
+        Log.i(TAG, "Flutter semantics " + (enable ? "forced on" : "restored to off"));
+    }
+
+    private static void scheduleSemanticsRestore() {
+        HANDLER.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (!semanticsForced || watchRunning) return;
+                try {
+                    Activity host = hostActivity;
+                    if (host == null) return;
+                    View fv = findFlutterView(host.getWindow().getDecorView());
+                    Object bridge = fv == null ? null : getField(fv, "accessibilityBridge");
+                    if (bridge != null) forceSemantics(host, bridge, false);
+                } catch (Throwable t) {
+                    Log.w(TAG, "restore semantics failed", t);
+                }
+            }
+        }, 4000);
+    }
+
+    private static View findFlutterView(View v) {
+        if (v == null) return null;
+        for (Class<?> c = v.getClass(); c != null; c = c.getSuperclass()) {
+            if ("io.flutter.embedding.android.FlutterView".equals(c.getName())) return v;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View f = findFlutterView(g.getChildAt(i));
+                if (f != null) return f;
+            }
+        }
+        return null;
+    }
+
+    private static Object getField(Object o, String name) {
+        if (o == null) return null;
+        for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField(name);
+                f.setAccessible(true);
+                return f.get(o);
+            } catch (NoSuchFieldException e) {
+                // try the superclass
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return null;
     }
 }
