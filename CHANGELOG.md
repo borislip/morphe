@@ -1,3 +1,9 @@
+## [1.0.0-dev.10](https://github.com/borislip/morphe/compare/v1.0.0-dev.9...v1.0.0-dev.10) (2026-12-24)
+
+### ✨ New Features
+
+* firsty block every external launch from ads, not just Play ([61597f1](https://github.com/borislip/morphe/commit/61597f12143b11d4dea1546c3e5c570fc2b25e91))
+
 ## [1.0.0-dev.9](https://github.com/borislip/morphe/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-24)
 
 ### ✨ New Features
