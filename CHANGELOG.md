@@ -1,3 +1,9 @@
+## [1.0.0-dev.9](https://github.com/borislip/morphe/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-24)
+
+### ✨ New Features
+
+* firsty target 1.8.34 and press Watch ad again after each rewarded ad ([b7c6007](https://github.com/borislip/morphe/commit/b7c6007862b384e37afd73608a10c5631ac05774))
+
 ## [1.0.0-dev.8](https://github.com/borislip/morphe/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-05)
 
 ### ✨ New Features

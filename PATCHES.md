@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.8** (`dev`) · **3 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.9** (`dev`) · **3 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## Firsty (com.firsty.app)
 
-**Supported versions:** `1.8.29`
+**Supported versions:** `1.8.34`
 
 | Patch | Details |
 |---|---|
