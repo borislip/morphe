@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-05T20:00:35",
-  "description": "## [1.0.0-dev.8](https://github.com/borislip/morphe/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-05)\n\n### ✨ New Features\n\n* firsty tap next control inside the ad web page ([7ccff1b](https://github.com/borislip/morphe/commit/7ccff1be321a01796595a6bd66dd953af91ecca3))",
-  "download_url": "https://github.com/borislip/morphe/releases/download/v1.0.0-dev.8/patches-1.0.0-dev.8.mpp",
+  "created_at": "2026-12-24T19:30:10",
+  "description": "## [1.0.0-dev.9](https://github.com/borislip/morphe/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-24)\n\n### ✨ New Features\n\n* firsty target 1.8.34 and press Watch ad again after each rewarded ad ([b7c6007](https://github.com/borislip/morphe/commit/b7c6007862b384e37afd73608a10c5631ac05774))",
+  "download_url": "https://github.com/borislip/morphe/releases/download/v1.0.0-dev.9/patches-1.0.0-dev.9.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.8"
+  "version": "1.0.0-dev.9"
 }
